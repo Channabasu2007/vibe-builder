@@ -4,21 +4,18 @@ import { useEffect, useRef, memo, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Loader2, Clock, Sparkles, Terminal, FileCode, Zap, ChevronRight, FileText, TerminalSquare } from 'lucide-react';
 
-// ─── Stage meta ───────────────────────────────────────────────────────────────
 const STAGE_META = {
   1: { label: 'Enhancing', color: 'bg-amber-500/15 text-amber-400 border-amber-500/20', icon: Zap },
   2: { label: 'Architecting', color: 'bg-sky-500/15 text-sky-400 border-sky-500/20', icon: FileCode },
   3: { label: 'Engineering', color: 'bg-violet-500/15 text-violet-400 border-violet-500/20', icon: Terminal },
 };
 
-// ─── Step icon ────────────────────────────────────────────────────────────────
 function StepIcon({ status }) {
   if (status === 'completed') return <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />;
   if (status === 'working') return <Loader2 size={14} className="text-violet-400 shrink-0 animate-spin" />;
   return <Clock size={14} className="text-zinc-600 shrink-0" />;
 }
 
-// ─── Step item (Accordion Tree) ────────────────────────────────────────────────
 const StepItem = memo(function StepItem({ step }) {
   const [isOpen, setIsOpen] = useState(step.status === 'working');
 
@@ -94,7 +91,6 @@ const StepItem = memo(function StepItem({ step }) {
   );
 });
 
-// ─── LiveComment ───────────────────────────────────────────────────────────
 function LiveComment({ text }) {
   return (
     <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
@@ -109,7 +105,6 @@ function LiveComment({ text }) {
   );
 }
 
-// ─── Narrative Line ─────────────────────────────────────────────────────────
 const NarrativeLine = memo(function NarrativeLine({ text, isLive }) {
   return (
     <div className="flex items-start gap-2 py-0.5">
@@ -124,21 +119,18 @@ const NarrativeLine = memo(function NarrativeLine({ text, isLive }) {
   );
 });
 
-// ─── Main component ───────────────────────────────────────────────────────────
 export default function AIActivityPanel({ stage, aiNarrative, buildSteps, liveComment, error }) {
   const scrollRef = useRef(null);
 
   const meta = STAGE_META[stage] || STAGE_META[1];
   const StageIcon = meta.icon;
 
-  // Process narrative lines and REVERSE them
   const narrativeLines = useMemo(() => {
     if (!aiNarrative) return [];
     const lines = aiNarrative.split('\n').filter(Boolean);
-    return lines.reverse(); // Reverse so newest is first
+    return lines.reverse(); 
   }, [aiNarrative]);
 
-  // Auto-scroll logic
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });

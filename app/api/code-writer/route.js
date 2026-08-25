@@ -21,14 +21,12 @@ export async function POST(request) {
       CRITICAL: Ensure that all generated JSON files (like package.json) contain strictly valid JSON. Double-quote all strings, and check commas.
     `;
 
-    // 2. Trigger your custom .stream() method (returns an AsyncGenerator)
     const result = await model.stream(USER_INSTRUCTION);
 
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          // The official SDK stream returns chunks that have a text() method
           for await (const chunk of result) {
             const chunkText = chunk.text();
             controller.enqueue(encoder.encode(chunkText));

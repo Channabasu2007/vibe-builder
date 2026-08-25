@@ -15,7 +15,6 @@ export const codeWriter = async (blueprint, skeletonXml) => {
     addShellCommand,
   } = usePromptStore.getState();
 
-  // Accumulate narrative, don't just reset it if we want history
   setAiNarrative((prev) =>
     prev ? `${prev}\n\nImplementing the code...` : 'Implementing the code...'
   );
@@ -43,10 +42,8 @@ export const codeWriter = async (blueprint, skeletonXml) => {
       const chunk = decoder.decode(value, { stream: true });
       accumulated += chunk;
 
-      // 1. Update the raw code stream
       setCode(accumulated);
 
-      // 2. EXTRACTION & STATUS TRACKING
       const actionTagRegex = /<vibeaction\s+([^>]+)>([\s\S]*?)(?:<\/vibeaction>|$)/g;
 
       let match;
@@ -64,7 +61,6 @@ export const codeWriter = async (blueprint, skeletonXml) => {
         const stepId = stepIdMatch[1];
         const type = typeMatch[1];
 
-        // Set parent step to working if we are hitting an action for it
         setBuildSteps((prevSteps) =>
           prevSteps.map((s) =>
             s.id === stepId && s.status !== 'completed' ? { ...s, status: 'working' } : s
@@ -91,7 +87,6 @@ export const codeWriter = async (blueprint, skeletonXml) => {
         }
       }
 
-      // Check if all actions in a step are completed to mark the step as completed
       setBuildSteps((prevSteps) =>
         prevSteps.map((step) => {
           if (step.status === 'completed') return step;

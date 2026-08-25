@@ -48,14 +48,12 @@ export const skeletonMaker = async (enriched, foundation) => {
         });
       }
 
-      // Now map actions to steps
       const actionTagRegex = /<vibeaction\s+([^>]+)>([\s\S]*?)(?:<\/vibeaction>|$)/g;
       let actionMatch;
       while ((actionMatch = actionTagRegex.exec(accumulated)) !== null) {
         const attributesStr = actionMatch[1];
         const content = actionMatch[2];
 
-        // Safely extract attributes regardless of order
         const stepIdMatch = attributesStr.match(/stepId="([^"]+)"/);
         const typeMatch = attributesStr.match(/type="([^"]+)"/);
 
@@ -64,11 +62,9 @@ export const skeletonMaker = async (enriched, foundation) => {
         const stepId = stepIdMatch[1];
         const type = typeMatch[1];
 
-        // Find the step
         const step = steps.find(s => s.id === stepId);
         if (step) {
           if (type === 'file') {
-            // Extract filePath if it exists
             const fileMatch = attributesStr.match(/filePath="([^"]+)"/);
             if (fileMatch) {
               const filePath = fileMatch[1];
@@ -87,16 +83,14 @@ export const skeletonMaker = async (enriched, foundation) => {
       setBuildSteps(steps);
     }
 
-    // Build initial empty file tree for explorer from skeleton manifest
     const fileActionRegex =
       /<vibeaction[^>]*type="file"[^>]*filePath="([^"]+)"[^>]*>/g;
     let fileMatch;
     while ((fileMatch = fileActionRegex.exec(accumulated)) !== null) {
       const filePath = fileMatch[1];
-      updateFile(filePath, ''); // empty file; code-writer will fill later
+      updateFile(filePath, ''); 
     }
 
-    // After skeleton is fully built, trigger code creation (Stage 3)
     await codeWriter(enriched, accumulated);
   } catch (err) {
     setError(`Skeleton Error: ${String(err)}`);

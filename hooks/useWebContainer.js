@@ -152,12 +152,10 @@ export function useWebContainer() {
   const initXterm = useCallback(async (domElement, terminalId = 'shell') => {
     if (!domElement) return;
 
-    // ✅ Terminal already exists — re-attach to DOM
     if (xtermMapRef.current[terminalId]) {
       const term = xtermMapRef.current[terminalId];
       const fitAddon = fitAddonMapRef.current[terminalId];
 
-      // Disconnect old resize observer
       if (roMapRef.current[terminalId]) {
         roMapRef.current[terminalId].disconnect();
       }
@@ -174,7 +172,6 @@ export function useWebContainer() {
         }, 50);
       } catch {}
 
-      // Fresh resize observer
       const ro = new ResizeObserver(() => {
         try { fitAddon?.fit(); } catch {}
       });
@@ -184,7 +181,6 @@ export function useWebContainer() {
       return () => ro.disconnect();
     }
 
-    // ✅ Create brand new terminal
     const { Terminal } = await import('xterm');
     const { FitAddon } = await import('xterm-addon-fit');
     const { WebLinksAddon } = await import('xterm-addon-web-links');
@@ -231,24 +227,20 @@ export function useWebContainer() {
     term.loadAddon(fitAddon);
     term.loadAddon(webLinksAddon);
 
-    // ✅ Make DOM focusable
     domElement.style.outline = 'none';
     domElement.setAttribute('tabindex', '0');
 
     term.open(domElement);
     fitAddon.fit();
 
-    // ✅ Auto focus
     setTimeout(() => term.focus(), 50);
 
-    // ✅ Typing — pipe input to shell
     term.onData((data) => {
       if (terminalId === 'shell' && shellWriterRef.current) {
         shellWriterRef.current.write(data);
       }
     });
 
-    // ✅ Auto copy on selection
     term.onSelectionChange(() => {
       const selection = term.getSelection();
       if (selection) {
@@ -256,7 +248,6 @@ export function useWebContainer() {
       }
     });
 
-    // ✅ Paste — Ctrl+V / Cmd+V
     domElement.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
         e.preventDefault();
@@ -268,15 +259,12 @@ export function useWebContainer() {
       }
     });
 
-    // ✅ Click to focus
     domElement.addEventListener('click', () => term.focus());
 
-    // ✅ Autoscroll on new output
     term.onWriteParsed(() => {
       term.scrollToBottom();
     });
 
-    // ✅ Replay history from store
     const storeTerminals = usePromptStore.getState().terminals;
     const terminalState = storeTerminals?.find(t => t.id === terminalId);
     if (terminalState?.history?.length > 0) {
@@ -287,7 +275,6 @@ export function useWebContainer() {
     xtermMapRef.current[terminalId] = term;
     fitAddonMapRef.current[terminalId] = fitAddon;
 
-    // ✅ Resize observer
     const ro = new ResizeObserver(() => {
       try { fitAddon.fit(); } catch {}
     });
@@ -349,7 +336,6 @@ export function useWebContainer() {
       shellProcess.output.pipeTo(
         new WritableStream({
           write(data) {
-            // ✅ Write raw ANSI data to terminal
             const term = xtermMapRef.current['shell'];
             if (term) {
               term.write(data);
@@ -358,7 +344,6 @@ export function useWebContainer() {
 
             addLog(data);
 
-            // ✅ Detect install completion
             if (!installDoneRef.current) {
               const lower = data.toLowerCase();
               const isDone =
@@ -373,7 +358,6 @@ export function useWebContainer() {
               if (isDone) startDevServer();
             }
 
-            // ✅ Detect vite server running
             if (
               devStartedRef.current &&
               (data.includes('Local:') || data.includes('localhost:3000'))
@@ -386,12 +370,10 @@ export function useWebContainer() {
 
       shellWriterRef.current = shellProcess.input.getWriter();
 
-      // ✅ Focus terminal after shell ready
       setTimeout(() => {
         xtermMapRef.current['shell']?.focus();
       }, 500);
 
-      // ✅ server-ready event
       wc.on('server-ready', (_port, url) => {
         setPreviewUrl(url);
         setIsBooting(false);
@@ -403,10 +385,8 @@ export function useWebContainer() {
         }
       });
 
-      // ✅ Start install
       shellWriterRef.current.write('pnpm install\r');
 
-      // ✅ Fallback after 45s
       fallbackTimerRef.current = setTimeout(() => {
         if (!devStartedRef.current) {
           addLog('[fallback] Install detection missed — starting dev server anyway...');
@@ -473,7 +453,6 @@ export function useWebContainer() {
       if (state.files !== prevState.files) {
         syncQueue.current = syncQueue.current.then(async () => {
 
-          // ✅ Delete removed files
           const prevPaths = Object.keys(prevState.files || {});
           const newPaths = Object.keys(state.files || {});
           const deleted = prevPaths.filter(p => !newPaths.includes(p));
@@ -482,7 +461,6 @@ export function useWebContainer() {
             try { await wc.fs.rm(`/${path}`); } catch {}
           }
 
-          // ✅ Write new/changed files
           for (const [path, content] of Object.entries(state.files)) {
             if (path === 'package.json' && !isValidJson(content)) continue;
             if (content === prevState.files?.[path]) continue;

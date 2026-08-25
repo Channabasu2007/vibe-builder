@@ -17,7 +17,6 @@ const BOOT_STEPS = [
 const STATUS_INDEX = { booting: 0, mounting: 1, installing: 2, starting: 3, ready: 4 };
 
 export default function PreviewPanel({
-  // WebContainer mode
   previewUrl,
   isBooting,
   bootStatus = 'booting',
@@ -26,7 +25,6 @@ export default function PreviewPanel({
   onBoot,
   onRefresh,
   iframeRef,
-  // HTML srcdoc mode — instant, no WebContainer
   srcdoc,
   isHtml,
 }) {
@@ -35,7 +33,7 @@ export default function PreviewPanel({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [iframeReady, setIframeReady]   = useState(false);
   const [showLogs, setShowLogs]         = useState(false);
-  const [srcdocKey, setSrcdocKey]       = useState(0); // force iframe remount on manual refresh
+  const [srcdocKey, setSrcdocKey]       = useState(0); 
   const logsEndRef = useRef(null);
 
   useEffect(() => {
@@ -50,8 +48,6 @@ export default function PreviewPanel({
     if (showLogs) logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [bootLogs, showLogs]);
 
-  // When srcdoc updates (AI streaming), iframe auto-updates — no key bump needed
-  // Key bump only on manual refresh
   const handleRefresh = () => {
     setIsRefreshing(true);
     if (isHtml) {
@@ -74,7 +70,6 @@ export default function PreviewPanel({
 
   const activeIndex = STATUS_INDEX[bootStatus] ?? 0;
 
-  // ── HTML srcdoc mode — instant preview, no boot needed ───────────────────
   if (isHtml) {
     return (
       <div className="flex flex-col h-full bg-[#0a0a0c]">
@@ -121,7 +116,6 @@ export default function PreviewPanel({
     );
   }
 
-  // ── WebContainer mode ─────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-full bg-[#0a0a0c]">
 
