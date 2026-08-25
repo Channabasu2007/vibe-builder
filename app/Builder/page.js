@@ -6,20 +6,16 @@ import {
   Code2, Globe, Play, PanelLeft, Terminal as TerminalIcon, X,
 } from 'lucide-react';
 
-// Store
 import { usePromptStore } from '@/lib/store';
 
-// Pipeline
 import { enhancePrompt } from '@/functions/enhance-prompt';
 import { skeletonMaker } from '@/functions/skeleton-maker';
 
-// Components
 import AIActivityPanel from '@/components/builder/AIActivityPanel';
 import FileExplorer from '@/components/builder/FileExplorer';
 import CodeEditorPanel from '@/components/builder/CodeEditorPanel';
 import PreviewPanel from '@/components/builder/PreviewPanel';
 
-// Hooks
 import { useWebContainer } from '@/hooks/useWebContainer';
 import { useHtmlPreview } from '@/hooks/useHtmlPreview';
 import { useLiveComment, useBuildStage } from '@/hooks/useBuildState';

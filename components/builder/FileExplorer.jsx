@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { usePromptStore } from '@/lib/store';
 
-// ─── File icon by extension ───────────────────────────────────────────────────
 function FileIcon({ name }) {
   const ext = name.split('.').pop();
   const cls = "shrink-0";
@@ -21,7 +20,6 @@ function FileIcon({ name }) {
   return <File size={12} className={`text-zinc-500 ${cls}`} />;
 }
 
-// ─── Build tree from flat file map ───────────────────────────────────────────
 function buildTree(files) {
   const tree = {};
   Object.keys(files).sort().forEach((path) => {
@@ -41,7 +39,6 @@ function buildTree(files) {
   return tree;
 }
 
-// ─── Recursive tree node ──────────────────────────────────────────────────────
 function TreeNode({
   name,
   node,
@@ -55,7 +52,6 @@ function TreeNode({
 }) {
   const isFile = node?.__isFile;
 
-  // ✅ FIX: compute correct current path
   const currentPath = pathPrefix ? `${pathPrefix}/${name}` : name;
 
   const fullPath = isFile ? node.__path : null;
@@ -186,7 +182,7 @@ function TreeNode({
                 name={childName}
                 node={childNode}
                 depth={depth + 1}
-                pathPrefix={currentPath}   // ✅ FIX: pass full path down
+                pathPrefix={currentPath}   
                 activeFile={activeFile}
                 onSelect={onSelect}
                 newFiles={newFiles}
@@ -201,7 +197,6 @@ function TreeNode({
   );
 }
 
-// ─── Main File Explorer ───────────────────────────────────────────────────────
 export default function FileExplorer({ files, activeFile, onSelect }) {
   const tree = useMemo(() => buildTree(files || {}), [files]);
   const updateFile = usePromptStore((state) => state.updateFile);
@@ -273,7 +268,7 @@ export default function FileExplorer({ files, activeFile, onSelect }) {
               name={name}
               node={node}
               depth={0}
-              pathPrefix=""     // ✅ FIX: root prefix
+              pathPrefix=""     
               activeFile={activeFile}
               onSelect={onSelect}
               newFiles={new Set()}
